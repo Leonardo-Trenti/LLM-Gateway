@@ -72,6 +72,35 @@ La regola delle dipendenze ([ADR 0002](adr/0002-hexagonal-architecture.md)) è v
 ESLint: il dominio non importa nulla al di fuori di `shared/kernel`, l'application importa solo il
 dominio.
 
+## Moduli
+
+| Modulo      | Responsabilità                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| `access`    | team, chiavi virtuali (HMAC + cache Redis), guard di autenticazione con scope                          |
+| `providers` | porta `LlmProvider`, adapter Mock e OpenAI-compatibile (anche Ollama), segreti cifrati con AES-256-GCM |
+| `routing`   | deployment con prezzi, alias con rotte per priorità, risoluzione alias → deployment                    |
+| `inference` | use case "completa la chat": orchestra i passi della pipeline                                          |
+
+I moduli comunicano tramite porte. Ad esempio `inference` definisce le proprie porte `Router` e
+`ProviderResolver`, collegate ai servizi di `routing` e `providers` solo nel modulo NestJS.
+
+## Errori
+
+Gli errori di dominio hanno un `code` stabile. Un unico exception filter
+(`src/shared/http/domain-exception.filter.ts`) lo traduce in HTTP con la tabella di
+`error-catalog.ts`, in due formati: RFC 9457 su `/admin/*`, formato OpenAI altrove.
+
+| Errore di dominio                         | HTTP |
+| ----------------------------------------- | ---- |
+| `invalid_api_key`                         | 401  |
+| `insufficient_scope`, `alias_not_allowed` | 403  |
+| `validation_error`                        | 400  |
+| `not_found`, `model_not_found`            | 404  |
+| `conflict`                                | 409  |
+| `provider_error`                          | 502  |
+| `all_providers_unavailable`               | 503  |
+| `provider_timeout`                        | 504  |
+
 ## Configurazione
 
 Tutta la configurazione arriva da variabili d'ambiente, validate con Zod all'avvio
