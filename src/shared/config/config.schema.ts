@@ -29,6 +29,14 @@ export const configSchema = z.object({
   /** Pepper per l'HMAC delle chiavi virtuali (ADR 0007): segreto del server, mai nel database. */
   API_KEY_PEPPER: z.string().min(32, 'API_KEY_PEPPER deve avere almeno 32 caratteri'),
 
+  /**
+   * Chiave AES-256 (32 byte in base64) per cifrare le chiavi dei provider a riposo.
+   * In cloud sarà sostituita dalla cifratura a busta con KMS.
+   */
+  PROVIDER_SECRETS_KEY: z.string().refine((value) => Buffer.from(value, 'base64').length === 32, {
+    message: 'PROVIDER_SECRETS_KEY deve essere di 32 byte codificati in base64',
+  }),
+
   /** Limite della dimensione del body HTTP (sezione 8, limiti di input). */
   BODY_LIMIT_BYTES: z.coerce
     .number()

@@ -19,9 +19,9 @@ export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig): Redis =>
         new Redis(config.REDIS_URL, {
-          lazyConnect: false,
+          // Coda offline attiva: i comandi inviati durante la connessione iniziale aspettano
+          // invece di fallire; maxRetriesPerRequest limita l'attesa durante un'interruzione.
           maxRetriesPerRequest: 2,
-          enableOfflineQueue: false,
         }),
     },
   ],

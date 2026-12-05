@@ -6,6 +6,7 @@ const validEnv = {
   REDIS_URL: 'redis://localhost:6379',
   SQS_USAGE_QUEUE_URL: 'http://localhost:9324/000000000000/usage-events',
   API_KEY_PEPPER: 'x'.repeat(32),
+  PROVIDER_SECRETS_KEY: Buffer.alloc(32, 1).toString('base64'),
 };
 
 describe('loadConfig', () => {
@@ -43,6 +44,10 @@ describe('loadConfig', () => {
 
   it('rifiuta un pepper troppo corto', () => {
     expect(() => loadConfig({ ...validEnv, API_KEY_PEPPER: 'short' })).toThrow(/32 caratteri/);
+  });
+
+  it('rifiuta una chiave dei segreti della lunghezza sbagliata', () => {
+    expect(() => loadConfig({ ...validEnv, PROVIDER_SECRETS_KEY: 'abc' })).toThrow(/32 byte/);
   });
 
   it('rifiuta un DATABASE_URL con protocollo errato', () => {
