@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import type { AppConfig } from './config/index.js';
 import { ConfigModule } from './config/index.js';
+import { CoreModule } from './core/core.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthCoreModule } from './health/index.js';
 import { LoggerModule } from './logger/index.js';
@@ -18,6 +19,7 @@ export class InfrastructureModule {
         LoggerModule.forRoot(config),
         HealthCoreModule,
         DatabaseModule,
+        CoreModule,
         RedisModule,
         QueueModule,
       ],
