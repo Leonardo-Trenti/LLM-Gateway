@@ -5,11 +5,16 @@ import {
   type OnApplicationShutdown,
   type OnModuleInit,
 } from '@nestjs/common';
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { APP_CONFIG, type AppConfig } from '../config/index.js';
 import { HealthRegistry } from '../health/index.js';
+import * as schema from './schema/index.js';
 
 export const PG_POOL = Symbol('PG_POOL');
+export const DRIZZLE = Symbol('DRIZZLE');
+
+export type Database = NodePgDatabase<typeof schema>;
 
 @Global()
 @Module({
@@ -24,8 +29,13 @@ export const PG_POOL = Symbol('PG_POOL');
           application_name: 'llm-gateway',
         }),
     },
+    {
+      provide: DRIZZLE,
+      inject: [PG_POOL],
+      useFactory: (pool: pg.Pool): Database => drizzle(pool, { schema }),
+    },
   ],
-  exports: [PG_POOL],
+  exports: [PG_POOL, DRIZZLE],
 })
 export class DatabaseModule implements OnModuleInit, OnApplicationShutdown {
   constructor(

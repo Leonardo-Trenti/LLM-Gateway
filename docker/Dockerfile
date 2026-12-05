@@ -29,10 +29,12 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/db/migrations ./dist/db/migrations
 COPY --chown=node:node package.json ./
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s \
   CMD wget -qO- http://127.0.0.1:3000/health/live || exit 1
+# Migrazioni: CMD ["node", "dist/db/migrate.js"]
 # Lo stesso artefatto avvia l'api (default) o il worker: CMD ["node", "dist/src/main.worker.js"]
 CMD ["node", "--enable-source-maps", "dist/src/main.api.js"]

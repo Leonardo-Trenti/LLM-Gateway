@@ -35,6 +35,20 @@ jobs:
       - run: pnpm test:cov
       - run: pnpm build
 
+  integration:
+    name: Test di integrazione
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:integration
+
   docker:
     name: Build immagine Docker
     runs-on: ubuntu-latest
