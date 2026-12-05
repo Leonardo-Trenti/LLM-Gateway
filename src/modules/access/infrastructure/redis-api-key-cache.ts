@@ -32,8 +32,9 @@ export class RedisApiKeyCache implements ApiKeyCache {
     return `gw:apikey:${hash.toString('hex')}`;
   }
 
+  /** Se Redis non risponde si degrada a Postgres invece di rifiutare la richiesta. */
   async get(hash: Buffer): Promise<ApiKey | null> {
-    const raw = await this.redis.get(RedisApiKeyCache.keyOf(hash));
+    const raw = await this.redis.get(RedisApiKeyCache.keyOf(hash)).catch(() => null);
     if (!raw) return null;
     const s = JSON.parse(raw) as Serialized;
     return ApiKey.restore({
@@ -66,6 +67,7 @@ export class RedisApiKeyCache implements ApiKeyCache {
     );
   }
 
+  /** L'invalidazione invece deve riuscire: una chiave revocata non può restare in cache. */
   async invalidate(hash: Buffer): Promise<void> {
     await this.redis.del(RedisApiKeyCache.keyOf(hash));
   }

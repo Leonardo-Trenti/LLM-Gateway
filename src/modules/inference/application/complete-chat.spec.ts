@@ -62,6 +62,32 @@ describe('CompleteChat', () => {
     );
   });
 
+  it('inoltra tutti i parametri opzionali al provider', async () => {
+    await new CompleteChat(router, resolver).execute(
+      {
+        key: key(),
+        alias: 'smart',
+        messages: [{ role: 'user', content: 'x' }],
+        temperature: 0.2,
+        topP: 0.9,
+        stop: ['\n'],
+        user: 'utente-1',
+      },
+      signal,
+    );
+    expect(provider.complete).toHaveBeenLastCalledWith(
+      {
+        model: 'b',
+        messages: [{ role: 'user', content: 'x' }],
+        temperature: 0.2,
+        topP: 0.9,
+        stop: ['\n'],
+        user: 'utente-1',
+      },
+      signal,
+    );
+  });
+
   it('rifiuta un alias non consentito alla chiave', async () => {
     await expect(
       new CompleteChat(router, resolver).execute(
