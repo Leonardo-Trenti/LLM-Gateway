@@ -19,8 +19,8 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "prepare": "husky",
-    "dev:api": "node --watch --enable-source-maps --import @swc-node/register/esm-register src/main.api.ts",
-    "dev:worker": "node --watch --enable-source-maps --import @swc-node/register/esm-register src/main.worker.ts",
+    "dev:api": "node --env-file-if-exists=.env --watch --enable-source-maps --import @swc-node/register/esm-register src/main.api.ts",
+    "dev:worker": "node --env-file-if-exists=.env --watch --enable-source-maps --import @swc-node/register/esm-register src/main.worker.ts",
     "start:api": "node --enable-source-maps dist/src/main.api.js",
     "start:worker": "node --enable-source-maps dist/src/main.worker.js"
   },
