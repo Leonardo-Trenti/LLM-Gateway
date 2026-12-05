@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ZodValidationPipe } from '../../../../shared/http/index.js';
+import { ApiAdminErrors, ApiZodBody } from '../../../../shared/openapi/zod-openapi.js';
 import {
   ApiKeyAuthGuard,
   CurrentPrincipal,
@@ -43,9 +45,13 @@ const toResponse = (p: ProviderView) => ({
 @Controller('admin/v1/providers')
 @UseGuards(ApiKeyAuthGuard)
 @RequireScope('admin')
+@ApiTags('Provider')
+@ApiBearerAuth()
+@ApiAdminErrors()
 export class AdminProvidersController {
   constructor(private readonly providers: ProviderService) {}
 
+  @ApiZodBody(createProviderSchema)
   @Post()
   async create(
     @CurrentPrincipal() actor: Principal,
@@ -66,6 +72,7 @@ export class AdminProvidersController {
     return { data: (await this.providers.list()).map(toResponse) };
   }
 
+  @ApiZodBody(updateProviderSchema)
   @Patch(':id')
   async update(
     @CurrentPrincipal() actor: Principal,

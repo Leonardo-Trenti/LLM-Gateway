@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ZodValidationPipe } from '../../../../shared/http/index.js';
+import { ApiAdminErrors, ApiZodBody } from '../../../../shared/openapi/zod-openapi.js';
 import type { Principal } from '../../../access/domain/index.js';
 import {
   ApiKeyAuthGuard,
@@ -65,9 +67,13 @@ const uuidPipe = new ZodValidationPipe(z.uuid());
 @Controller('admin/v1')
 @UseGuards(ApiKeyAuthGuard)
 @RequireScope('admin')
+@ApiTags('Deployment e alias')
+@ApiBearerAuth()
+@ApiAdminErrors()
 export class AdminRoutingController {
   constructor(private readonly routing: RoutingService) {}
 
+  @ApiZodBody(createDeploymentSchema)
   @Post('deployments')
   async createDeployment(
     @CurrentPrincipal() actor: Principal,
@@ -90,6 +96,7 @@ export class AdminRoutingController {
     return { data: (await this.routing.listDeployments()).map(toDeploymentResponse) };
   }
 
+  @ApiZodBody(updateDeploymentSchema)
   @Patch('deployments/:id')
   async updateDeployment(
     @CurrentPrincipal() actor: Principal,
@@ -111,6 +118,7 @@ export class AdminRoutingController {
     return toDeploymentResponse(d);
   }
 
+  @ApiZodBody(createAliasSchema)
   @Post('aliases')
   async createAlias(
     @CurrentPrincipal() actor: Principal,
@@ -126,6 +134,7 @@ export class AdminRoutingController {
     return { data: (await this.routing.listAliases(actor.orgId)).map(toAliasResponse) };
   }
 
+  @ApiZodBody(updateAliasSchema)
   @Patch('aliases/:id')
   async updateAlias(
     @CurrentPrincipal() actor: Principal,

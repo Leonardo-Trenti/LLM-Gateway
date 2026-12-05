@@ -1,6 +1,8 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import type { z } from 'zod';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ZodValidationPipe } from '../../../../shared/http/index.js';
+import { ApiAdminErrors, ApiZodBody } from '../../../../shared/openapi/zod-openapi.js';
 import { ApiKeyService, TeamService } from '../../application/index.js';
 import type { Principal } from '../../domain/index.js';
 import { ApiKeyAuthGuard, CurrentPrincipal, RequireScope } from './auth.guard.js';
@@ -19,12 +21,16 @@ const uuidPipe = new ZodValidationPipe(uuidParamSchema);
 @Controller('admin/v1')
 @UseGuards(ApiKeyAuthGuard)
 @RequireScope('admin')
+@ApiTags('Teams e chiavi')
+@ApiBearerAuth()
+@ApiAdminErrors()
 export class AdminAccessController {
   constructor(
     private readonly teams: TeamService,
     private readonly keys: ApiKeyService,
   ) {}
 
+  @ApiZodBody(createTeamSchema)
   @Post('teams')
   async createTeam(
     @CurrentPrincipal() actor: Principal,
@@ -42,6 +48,7 @@ export class AdminAccessController {
     return { data: (await this.teams.list(actor)).map(toTeamResponse) };
   }
 
+  @ApiZodBody(updateTeamSchema)
   @Patch('teams/:id')
   async updateTeam(
     @CurrentPrincipal() actor: Principal,
@@ -57,6 +64,7 @@ export class AdminAccessController {
     return toTeamResponse(team);
   }
 
+  @ApiZodBody(createApiKeySchema)
   @Post('teams/:id/keys')
   async createKey(
     @CurrentPrincipal() actor: Principal,
@@ -87,6 +95,7 @@ export class AdminAccessController {
     return toApiKeyResponse(await this.keys.revoke(actor, id));
   }
 
+  @ApiZodBody(rotateApiKeySchema)
   @Post('keys/:id/rotate')
   async rotateKey(
     @CurrentPrincipal() actor: Principal,
