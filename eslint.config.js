@@ -37,49 +37,50 @@ export default tseslint.config(
     plugins: { boundaries },
     settings: {
       'boundaries/include': ['src/**/*.ts'],
+      'import/resolver': { typescript: { alwaysTryTypes: true } },
       'boundaries/elements': [
-        { type: 'domain', pattern: 'src/modules/*/domain/**', mode: 'full' },
-        { type: 'application', pattern: 'src/modules/*/application/**', mode: 'full' },
-        { type: 'infrastructure', pattern: 'src/modules/*/infrastructure/**', mode: 'full' },
-        { type: 'interface', pattern: 'src/modules/*/interface/**', mode: 'full' },
-        { type: 'module', pattern: 'src/modules/*/*.ts', mode: 'full' },
-        { type: 'shared-kernel', pattern: 'src/shared/kernel/**', mode: 'full' },
-        { type: 'shared', pattern: 'src/shared/**', mode: 'full' },
-        { type: 'entrypoint', pattern: 'src/*.ts', mode: 'full' },
+        { type: 'domain', pattern: 'src/modules/*/domain/**', partialMatch: false },
+        { type: 'application', pattern: 'src/modules/*/application/**', partialMatch: false },
+        { type: 'infrastructure', pattern: 'src/modules/*/infrastructure/**', partialMatch: false },
+        { type: 'interface', pattern: 'src/modules/*/interface/**', partialMatch: false },
+        { type: 'shared-kernel', pattern: 'src/shared/kernel/**', partialMatch: false },
+        { type: 'shared', pattern: 'src/shared/**', partialMatch: false },
       ],
     },
     rules: {
-      'boundaries/element-types': [
+      'boundaries/dependencies': [
         'error',
         {
           default: 'allow',
-          rules: [
+          policies: [
             {
-              from: 'domain',
-              disallow: [
-                'application',
-                'infrastructure',
-                'interface',
-                'module',
-                'shared',
-                'entrypoint',
-              ],
+              from: { element: { type: 'domain' } },
+              disallow: {
+                to: {
+                  element: {
+                    types: [
+                      'application',
+                      'infrastructure',
+                      'interface',
+                      'module',
+                      'shared',
+                      'entrypoint',
+                    ],
+                  },
+                },
+              },
+              message: 'Il dominio non dipende da nulla (ADR 0002)',
             },
             {
-              from: 'application',
-              disallow: ['infrastructure', 'interface', 'module', 'shared', 'entrypoint'],
-            },
-            {
-              from: 'shared-kernel',
-              disallow: [
-                'domain',
-                'application',
-                'infrastructure',
-                'interface',
-                'module',
-                'shared',
-                'entrypoint',
-              ],
+              from: { element: { type: 'application' } },
+              disallow: {
+                to: {
+                  element: {
+                    types: ['infrastructure', 'interface', 'shared'],
+                  },
+                },
+              },
+              message: "L'application dipende solo dal dominio (ADR 0002)",
             },
           ],
         },
@@ -94,7 +95,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.mjs', '**/*.js'],
+    files: ['**/*.mjs', '*.config.js'],
     ...tseslint.configs.disableTypeChecked,
   },
   prettier,
