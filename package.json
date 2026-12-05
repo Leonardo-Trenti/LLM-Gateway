@@ -1,0 +1,72 @@
+{
+  "name": "llm-gateway",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Un punto di accesso unico, sicuro e misurabile ai modelli linguistici.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "prepare": "husky",
+    "dev:api": "node --env-file-if-exists=.env --watch --enable-source-maps --import @swc-node/register/esm-register src/main.api.ts",
+    "dev:worker": "node --env-file-if-exists=.env --watch --enable-source-maps --import @swc-node/register/esm-register src/main.worker.ts",
+    "start:api": "node --enable-source-maps dist/src/main.api.js",
+    "start:worker": "node --enable-source-maps dist/src/main.worker.js"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "@swc-node/register": "^1.12.1",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "pino-pretty": "^13.2.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.1185.0",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-fastify": "^12.6.3",
+    "fastify": "^5.12.8",
+    "ioredis": "^6.1.1",
+    "nestjs-pino": "^5.3.2",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "uuidv7": "^1.2.1",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "esbuild"
+    ]
+  }
+}
